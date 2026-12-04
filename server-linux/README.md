@@ -35,6 +35,11 @@ server-linux/deploy-ssh.sh user@laptop            # clone or update, build, star
 server-linux/deploy-ssh.sh user@laptop --status   # container state, password, addresses
 ```
 
+`--ship` builds the image on this machine and sends it, so the remote needs no buildx and no
+RAM for a Gradle build. `--ports` uses [docker-compose.ports.yml](docker-compose.ports.yml)
+(mapped ports instead of host networking) for when a port is taken there, e.g. qBittorrent on
+8080: `HOMEDROID_WEB_PORT=8088 server-linux/deploy-ssh.sh user@laptop --ship --ports`.
+
 ## Install without Docker
 
 Needs a JDK 21, Go 1.26+, gcc, make, libtalloc-dev, mksh and curl. On Debian/Ubuntu:
