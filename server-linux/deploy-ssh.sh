@@ -79,8 +79,10 @@ else
   echo "==> Building and starting (first build takes a few minutes)"
   compose up -d --build
 fi
-for _ in $(seq 60); do   # wait for the dashboard port, so the server has created its password
-  (exec 3<>/dev/tcp/127.0.0.1/"$HOMEDROID_DASHBOARD_PORT") 2>/dev/null && break
+# Wait until the server answers inside the container (it has created its password by then).
+# Not the published port: Docker opens that before the server is up.
+for _ in $(seq 60); do
+  docker exec homedroid curl -s -o /dev/null -m 2 http://127.0.0.1:8800/ 2>/dev/null && break
   sleep 2
 done
 echo

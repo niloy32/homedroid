@@ -16,7 +16,12 @@ import java.util.concurrent.CountDownLatch
 fun main(args: Array<String>) {
     when (args.firstOrNull()) {
         "--version" -> { println("Homedroid ${LinuxEnv.versionName}"); return }
-        "--show-password" -> { println(Config(LinuxEnv.app).dashboardPassword); return }
+        "--show-password" -> {
+            // Reading the password creates one when none exists; leave that to the server, or
+            // a run racing its first start would save a password the server then replaces.
+            if (!hasPassword()) { System.err.println("No password yet: start the server once first."); kotlin.system.exitProcess(1) }
+            println(Config(LinuxEnv.app).dashboardPassword); return
+        }
         "--set-password" -> {
             val pw = readlnOrNull()?.trim().orEmpty()
             require(pw.length >= 8) { "Use at least 8 characters" }
@@ -31,9 +36,7 @@ fun main(args: Array<String>) {
     println("Homedroid ${LinuxEnv.versionName} (${LinuxEnv.abi}) — data in ${LinuxEnv.home}")
     Preflight.check()
     // The phone shows the password in its app; here the first start prints it once.
-    val firstRun = !LinuxEnv.app.getSharedPreferences("config", 0).let {
-        it.contains("dashboard_password") || it.contains("dashboard_password.enc")
-    }
+    val firstRun = !hasPassword()
     val password = Config(LinuxEnv.app).dashboardPassword
     if (firstRun) println("Dashboard password: $password   (show it again with: homedroid-server --show-password)")
 
@@ -45,4 +48,8 @@ fun main(args: Array<String>) {
     })
     ServerService.start(LinuxEnv.app)
     stopped.await()
+}
+
+private fun hasPassword() = LinuxEnv.app.getSharedPreferences("config", 0).let {
+    it.contains("dashboard_password") || it.contains("dashboard_password.enc")
 }
