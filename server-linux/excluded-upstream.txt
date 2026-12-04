@@ -1,0 +1,38 @@
+# Upstream files (app/src/main/java/dev/homedroid/) NOT compiled into the Linux server.
+# Phone UI
+AppLock.kt
+AppsActivity.kt
+BootReceiver.kt
+DashboardActivity.kt
+DockActivity.kt
+DockDream.kt
+DockFaces.kt
+DockScreen.kt
+DockSettings.kt
+Icons.kt
+LockActivity.kt
+MacroLook.kt
+MacroLookEditor.kt
+MacroPadActivity.kt
+MacroPadEditor.kt
+MainActivity.kt
+MobileUi.kt
+SettingsActivity.kt
+StatusWidget.kt
+UiTokens.kt
+UiWidgets.kt
+Views.kt
+# Phone hardware / Android-only services: replaced by Linux stand-ins in src/main/kotlin/dev/homedroid
+CameraService.kt
+Databases.kt
+DesktopCameraControls.kt
+DesktopWebcamService.kt
+DockLauncher.kt
+DockPrefs.kt
+MacroIcons.kt
+Microphone.kt
+MotionRecorder.kt
+Solver.kt
+Storage.kt
+Updater.kt
+WifiRepeater.kt

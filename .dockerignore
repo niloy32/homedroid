@@ -1,0 +1,13 @@
+# Docker build context for server-linux/Dockerfile: only what the Linux server needs.
+*
+!gradle
+!app/build.gradle.kts
+!app/src/main
+!app/src/test
+!native/build.sh
+!native/sshd
+!server-linux
+server-linux/build
+server-linux/.gradle
+server-linux/.kotlin
+**/.gradle

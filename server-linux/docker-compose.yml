@@ -1,0 +1,40 @@
+# Homedroid for Linux in Docker.
+#
+#   docker compose -f server-linux/docker-compose.yml up -d --build
+#   docker compose -f server-linux/docker-compose.yml logs -f        # console; first start prints the password
+#   docker exec homedroid homedroid-server --show-password
+#
+# Host networking, because apps installed from the dashboard open their own ports (aria2,
+# Jellyfin, ...) and the cluster finds peers on the LAN. For fixed ports only, remove
+# network_mode and uncomment `ports`.
+name: homedroid
+services:
+  homedroid:
+    build:
+      context: ..
+      dockerfile: server-linux/Dockerfile
+    image: homedroid-server:latest
+    container_name: homedroid
+    restart: unless-stopped
+    network_mode: host
+    # ports:
+    #   - "8800:8800"   # dashboard
+    #   - "8801:8801"   # cluster
+    #   - "8022:8022"   # SSH / SFTP
+    #   - "8080:8080"   # web hosting (Caddy)
+    volumes:
+      - homedroid-data:/data
+      # Extra folders for the Files page: mount them and list them in /data/volumes.conf
+      # as Label=/path, e.g.
+      # - /srv/media:/media
+    # The supervisor stops its daemons itself on SIGTERM.
+    stop_grace_period: 30s
+    # Resource limits for Homedroid and every app it runs (they all share this container).
+    # Uncomment, then: docker compose -f server-linux/docker-compose.yml up -d
+    # cpus: "4"          # at most 4 cores' worth of CPU time
+    # mem_limit: 4g      # hard RAM cap; the kernel kills processes above it
+    # memswap_limit: 4g  # same as mem_limit = no extra swap
+    # pids_limit: 2000   # max processes
+
+volumes:
+  homedroid-data:

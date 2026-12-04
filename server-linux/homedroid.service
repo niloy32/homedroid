@@ -1,0 +1,18 @@
+[Unit]
+Description=Homedroid home server
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=homedroid
+Group=homedroid
+Environment=HOMEDROID_HOME=/var/lib/homedroid
+ExecStart=/opt/homedroid/bin/homedroid-server
+Restart=on-failure
+RestartSec=5
+# The supervisor stops its daemons itself; give it time.
+TimeoutStopSec=30
+KillMode=mixed
+
+[Install]
+WantedBy=multi-user.target
