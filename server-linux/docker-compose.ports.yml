@@ -1,0 +1,27 @@
+# Homedroid in Docker with mapped ports instead of host networking, for machines where a
+# port Homedroid uses is already taken (for example qBittorrent on 8080).
+#
+#   HOMEDROID_WEB_PORT=8088 docker compose -f server-linux/docker-compose.ports.yml up -d
+#
+# Apps installed from the dashboard are reachable only on ports listed here; add theirs
+# (e.g. "8096:8096" for Jellyfin) and run `up -d` again.
+name: homedroid
+services:
+  homedroid:
+    build:
+      context: ..
+      dockerfile: server-linux/Dockerfile
+    image: homedroid-server:latest
+    container_name: homedroid
+    restart: unless-stopped
+    ports:
+      - "${HOMEDROID_DASHBOARD_PORT:-8800}:8800"   # dashboard
+      - "${HOMEDROID_CLUSTER_PORT:-8801}:8801"     # cluster
+      - "${HOMEDROID_SSH_PORT:-8022}:8022"         # SSH / SFTP
+      - "${HOMEDROID_WEB_PORT:-8080}:8080"         # web hosting (Caddy)
+    volumes:
+      - homedroid-data:/data
+    stop_grace_period: 30s
+
+volumes:
+  homedroid-data:
