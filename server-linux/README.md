@@ -26,6 +26,15 @@ container uses host networking so apps installed from the dashboard can open the
 ports; see the comments in [docker-compose.yml](docker-compose.yml) for fixed port mappings
 and for mounting extra folders for **Files**.
 
+### On another machine over SSH
+
+From a checkout of this fork, with SSH key login to a Linux machine that has git and Docker:
+
+```sh
+server-linux/deploy-ssh.sh user@laptop            # clone or update, build, start
+server-linux/deploy-ssh.sh user@laptop --status   # container state, password, addresses
+```
+
 ## Install without Docker
 
 Needs a JDK 21, Go 1.26+, gcc, make, libtalloc-dev, mksh and curl. On Debian/Ubuntu:
