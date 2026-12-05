@@ -27,9 +27,11 @@ services:
     #   - "8080:8080"   # web hosting (Caddy)
     volumes:
       - homedroid-data:/data
-      # Extra folders for the Files page: mount them and list them in /data/volumes.conf
-      # as Label=/path, e.g.
-      # - /srv/media:/media
+      # A media drive or folder on this machine (HOMEDROID_MEDIA_DIR=/mnt/HDD in .env), at
+      # /mnt/media inside. List it in /data/volumes.conf (e.g. HDD=/mnt/media) to show it in
+      # Files and to apps such as Jellyfin.
+      - ${HOMEDROID_MEDIA_DIR:-./media}:/mnt/media
+      # More folders: mount them the same way and list each in /data/volumes.conf as Label=/path.
     # The supervisor stops its daemons itself on SIGTERM.
     stop_grace_period: 30s
     # RAM cap for Homedroid and every app it runs (they all share this container), e.g.

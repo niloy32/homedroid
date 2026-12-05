@@ -25,6 +25,7 @@ services:
       - "${HOMEDROID_WEB_PORT:-8080}:8080"         # web hosting (Caddy)
     volumes:
       - homedroid-data:/data
+      - ${HOMEDROID_MEDIA_DIR:-./media}:/mnt/media   # media drive (see docker-compose.yml)
     stop_grace_period: 30s
     mem_limit: ${HOMEDROID_MEMORY:-0}       # e.g. 2g; 0 = no limit
     memswap_limit: ${HOMEDROID_MEMORY:-0}

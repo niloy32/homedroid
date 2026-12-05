@@ -10,6 +10,7 @@
 #   --status   only show the container, password and addresses
 #
 #   HOMEDROID_MEMORY=2g   RAM cap for the container (Homedroid and all its apps)
+#   HOMEDROID_MEDIA_DIR=/mnt/HDD   media drive on the remote, mounted at /mnt/media inside
 #
 # The remote needs Linux with git and Docker (Compose v2; buildx unless --ship) and a user in
 # the docker group. Env: HOMEDROID_REPO (default this fork), HOMEDROID_BRANCH (default
@@ -44,6 +45,7 @@ ssh_ env HOMEDROID_DASHBOARD_PORT="${HOMEDROID_DASHBOARD_PORT:-8800}" \
   HOMEDROID_WEB_PORT="${HOMEDROID_WEB_PORT:-8080}" \
   HOMEDROID_MEMORY="${HOMEDROID_MEMORY:-0}" \
   HOMEDROID_HOST_IP="${HOMEDROID_HOST_IP:-}" \
+  HOMEDROID_MEDIA_DIR="${HOMEDROID_MEDIA_DIR:-}" \
   bash -s -- "$repo" "$branch" "$dir" "$compose_file" "$ship" "$status" <<'REMOTE'
 set -euo pipefail
 repo="$1"; branch="$2"; dir="$(eval echo "$3")"; file="$4"; ship="$5"; only_status="$6"
@@ -81,6 +83,7 @@ cat > "$dir/server-linux/.env" <<ENV
 HOMEDROID_WEB_PORT=$HOMEDROID_WEB_PORT
 HOMEDROID_MEMORY=$HOMEDROID_MEMORY
 HOMEDROID_HOST_IP=$HOMEDROID_HOST_IP
+HOMEDROID_MEDIA_DIR=$HOMEDROID_MEDIA_DIR
 HOMEDROID_DASHBOARD_PORT=$HOMEDROID_DASHBOARD_PORT
 HOMEDROID_CLUSTER_PORT=$HOMEDROID_CLUSTER_PORT
 HOMEDROID_SSH_PORT=$HOMEDROID_SSH_PORT
