@@ -24,7 +24,6 @@ UiWidgets.kt
 Views.kt
 # Phone hardware / Android-only services: replaced by Linux stand-ins in src/main/kotlin/dev/homedroid
 CameraService.kt
-Databases.kt
 DesktopCameraControls.kt
 DesktopWebcamService.kt
 DockLauncher.kt
@@ -36,3 +35,4 @@ Solver.kt
 Storage.kt
 Updater.kt
 WifiRepeater.kt
+Device.kt

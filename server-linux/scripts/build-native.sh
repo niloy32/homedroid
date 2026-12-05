@@ -56,7 +56,42 @@ ctgz="caddy_${CADDY_VERSION}_linux_${carch}.tar.gz"
 curl -fsSL --retry 2 -o "$ctgz" "$cbase/$ctgz"
 curl -fsSL --retry 2 -o caddy-checksums.txt "$cbase/caddy_${CADDY_VERSION}_checksums.txt"
 grep " $ctgz\$" caddy-checksums.txt | sha512sum -c --quiet
-tar -xzf "$ctgz" caddy && mv caddy "$out/libcaddy.so" && rm "$ctgz"
+tar -xzf "$ctgz" caddy && mv caddy "$out/libcaddy-bin.so" && rm "$ctgz"
+# libcaddy.so is a small wrapper that can move the default :8080 site (HOMEDROID_WEB_PORT).
+cp "$here/caddy-wrapper.sh" "$out/libcaddy.so"
+
+# Tailscale and Cloudflare Tunnel: the same versions and Tailscale port-map patch as the APK
+# (native/build.sh), built for Linux. SKIP_TUNNELS=1 leaves them out (faster builds).
+if [[ "${SKIP_TUNNELS:-}" != 1 ]]; then
+  nb="$repo/native/build.sh"
+  CLOUDFLARED_VERSION="$(grep -oP 'CLOUDFLARED_VERSION:-\K[^}]+' "$nb")"
+  TAILSCALE_VERSION="$(grep -oP 'TAILSCALE_VERSION:-\K[^}]+' "$nb")"
+  TAILSCALE_TAGS="$(grep -oP '^TAILSCALE_TAGS\+?="\K[^"]+' "$nb" | tr -d '\n')"
+  case $abi in x86_64) goarch=amd64 ;; arm64) goarch=arm64 ;; esac
+  fetch() { # url tag dir
+    [[ -d "$3/.git" ]] || git clone -q --depth 1 -b "$2" "$1" "$3"
+  }
+  pins() { # service dir: the security pins upstream applies (native/go-security-deps.txt)
+    local deps=()
+    while read -r svc dep; do [[ "$svc" == "$1" ]] && deps+=("$dep"); done < "$repo/native/go-security-deps.txt"
+    (( ${#deps[@]} )) && (cd "$2" && go get "${deps[@]}") || true
+  }
+  gob() { # dir pkg name ldflags tags
+    echo "==> $3"
+    (cd "$1" && GOOS=linux GOARCH=$goarch CGO_ENABLED=0 go build -mod=mod -trimpath -buildvcs=false \
+      -tags="${5:-}" -ldflags="-s -w ${4:-}" -o "$out/lib$3.so" "$2")
+  }
+  fetch https://github.com/cloudflare/cloudflared.git "$CLOUDFLARED_VERSION" "cloudflared-$CLOUDFLARED_VERSION"
+  fetch https://github.com/tailscale/tailscale.git "$TAILSCALE_VERSION" "tailscale-$TAILSCALE_VERSION"
+  pins cloudflared "$work/cloudflared-$CLOUDFLARED_VERSION"
+  pins tailscaled "$work/tailscale-$TAILSCALE_VERSION"
+  (cd "tailscale-$TAILSCALE_VERSION" && { git apply --reverse --check "$repo/native/patches/tailscale-local-port-map.patch" 2>/dev/null \
+    || git apply "$repo/native/patches/tailscale-local-port-map.patch"; })
+  gob "$work/cloudflared-$CLOUDFLARED_VERSION" ./cmd/cloudflared cloudflared "-X main.Version=$CLOUDFLARED_VERSION"
+  ts="${TAILSCALE_VERSION#v}"
+  gob "$work/tailscale-$TAILSCALE_VERSION" ./cmd/tailscaled tailscaled \
+    "-X tailscale.com/version.longStamp=$ts -X tailscale.com/version.shortStamp=$ts" "$TAILSCALE_TAGS"
+fi
 
 chmod 755 "$out"/lib*.so
 ls -l "$out"

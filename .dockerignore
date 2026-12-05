@@ -6,6 +6,8 @@
 !app/src/test
 !native/build.sh
 !native/sshd
+!native/patches
+!native/go-security-deps.txt
 !server-linux
 server-linux/build
 server-linux/.gradle

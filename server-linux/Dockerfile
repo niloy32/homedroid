@@ -18,7 +18,8 @@ RUN --mount=type=cache,target=/root/.gradle \
     java -cp gradle/wrapper/gradle-wrapper.jar org.gradle.wrapper.GradleWrapperMain \
       -p server-linux installDist --no-daemon --console=plain -q
 
-# --- 2. Daemons: sshd (Go), termux proot, Caddy, under the APK's lib<name>.so names ---
+# --- 2. Daemons: sshd, Tailscale, Cloudflare Tunnel (Go), termux proot, Caddy, under the
+#        APK's lib<name>.so names ---
 FROM golang:1.26-bookworm AS native
 RUN apt-get update && apt-get install -y --no-install-recommends libtalloc-dev \
     && rm -rf /var/lib/apt/lists/*

@@ -46,8 +46,16 @@ object LinuxEnv {
     /** The single application Context every upstream class receives. */
     val app: Context by lazy { object : Context() {} }
 
-    fun asset(name: String): InputStream =
-        LinuxEnv::class.java.getResourceAsStream("/assets/$name") ?: throw FileNotFoundException("asset $name")
+    /** Port of the default web site (HOMEDROID_WEB_PORT; libcaddy.so moves it off 8080). */
+    val webPort: Int = System.getenv("HOMEDROID_WEB_PORT")?.toIntOrNull()?.takeIf { it in 1..65535 } ?: 8080
+
+    fun asset(name: String): InputStream {
+        val s = LinuxEnv::class.java.getResourceAsStream("/assets/$name") ?: throw FileNotFoundException("asset $name")
+        if (name != "dashboard.html") return s
+        // The Linux overlay script reads the web port from this placeholder.
+        val html = s.use { it.readBytes().toString(Charsets.UTF_8) }.replace("__HOMEDROID_WEB_PORT__", webPort.toString())
+        return html.toByteArray(Charsets.UTF_8).inputStream()
+    }
 
     fun assetList(path: String): Array<String> {
         val url = LinuxEnv::class.java.getResource("/assets/$path") ?: return emptyArray()

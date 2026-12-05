@@ -40,6 +40,9 @@ dependencies {
     // shadow upstream's JSONObject.toMap() extension.
     implementation("org.json:json:20160212")
     implementation("org.xerial:sqlite-jdbc:3.54.1.0")
+    // mDNS for android.net.nsd (cluster discovery, network scan).
+    implementation("org.jmdns:jmdns:3.5.12")
+    runtimeOnly("org.slf4j:slf4j-nop:2.0.17") // JmDNS logs through SLF4J; keep the console quiet
     testImplementation("junit:junit:4.13.2")
 }
 
@@ -49,8 +52,17 @@ application {
 }
 
 tasks.processResources {
-    // The dashboard, app catalogue and scripts ship as assets, exactly as in the APK.
-    from(rootDir.resolve("../app/src/main/assets")) { into("assets") }
+    // The dashboard, app catalogue and scripts ship as assets, exactly as in the APK, except
+    // that dashboard.html gets src/main/dashboard-linux.js appended (computer wording, no
+    // battery card on desktops).
+    val assets = rootDir.resolve("../app/src/main/assets")
+    val overlay = file("src/main/dashboard-linux.js")
+    inputs.file(overlay)
+    from(assets) { into("assets"); exclude("dashboard.html") }
+    from(assets) {
+        into("assets"); include("dashboard.html")
+        filter { line -> if ("</body>" in line) line.replace("</body>", "<script data-linux>\n${overlay.readText()}\n</script>\n</body>") else line }
+    }
 }
 
 /** versionName/versionCode from the Android build, so both report the same release. */

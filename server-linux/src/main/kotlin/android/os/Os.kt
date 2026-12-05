@@ -99,9 +99,12 @@ object Environment {
 class Bundle
 
 class CancellationSignal {
+    fun interface OnCancelListener { fun onCancel() }
     @Volatile var isCanceled = false
         private set
-    fun cancel() { isCanceled = true }
+    @Volatile private var listener: OnCancelListener? = null
+    fun cancel() { isCanceled = true; listener?.onCancel() }
+    fun setOnCancelListener(l: OnCancelListener?) { listener = l; if (isCanceled) l?.onCancel() }
 }
 
 class OperationCanceledException : RuntimeException()

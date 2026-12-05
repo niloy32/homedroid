@@ -14,6 +14,10 @@ services:
     image: homedroid-server:latest
     container_name: homedroid
     restart: unless-stopped
+    environment:
+      # The machine's LAN address, shown in the dashboard and given to cluster peers
+      # (from inside the container only Docker's private address is visible).
+      HOMEDROID_HOST_IP: ${HOMEDROID_HOST_IP:-}
     ports:
       - "${HOMEDROID_DASHBOARD_PORT:-8800}:8800"   # dashboard
       - "${HOMEDROID_CLUSTER_PORT:-8801}:8801"     # cluster

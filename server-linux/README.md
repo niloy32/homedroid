@@ -73,20 +73,26 @@ To show extra disks in **Files** (like a phone's SD card), list them in
 | Apps from the catalogue (Alpine packages, scripts) | in Alpine 3.24 under proot, as on the phone |
 | Supervisor: start, stop, restart with backoff, logs | |
 | SSH and SFTP on :8022, dashboard terminal, `alpine` | public-key login; shell is mksh |
-| Web hosting (Caddy) on :8080 | official Caddy release |
+| Web hosting (Caddy) on :8080 | official Caddy release; `HOMEDROID_WEB_PORT=8088` moves it when 8080 is taken |
 | Files, Domains, Dynamic DNS, Firewall, network tools, Wake on LAN, MCP, Mail | |
-| Cluster (:8801) | pairing by address; automatic discovery (mDNS) not yet |
-| Live vitals | CPU, RAM, disk, network, temperature and battery from /proc and /sys |
+| Databases page | upstream `Databases.kt` on sqlite-jdbc |
+| Tailscale and Cloudflare Tunnel | built from the APK's pinned versions |
+| Cluster (:8801) and network scan | mDNS discovery through JmDNS (Docker: host networking) |
+| Encrypted secrets | AES-GCM, keys in `$HOMEDROID_HOME/keystore` (back that folder up with the data) |
+| Live vitals | CPU, RAM, disk, network, CPU temperature and battery from /proc and /sys |
 | Upstream `*CoreTest` unit tests | 220 run in this build: `gw -p server-linux test` |
+
+The dashboard is the APK's, with a small script appended at build time
+(`src/main/dashboard-linux.js`): "this computer" instead of "this phone", no Android label, and
+no battery card on machines without a battery.
 
 **Not on Linux** (phone hardware or Android-only APIs): IPCam, desktop webcam, Dock mode,
 Wi-Fi repeater, Cloudflare solver (WebView), MediaCodec FFmpeg, text-to-speech, self-update
 (use `git pull` and `install.sh`), widgets, app lock.
 
-**Not yet** (phase 2): Databases page (needs a SQLite backend), OCI-image apps tested end to
-end (Immich, images through proot), Tailscale and Cloudflare Tunnel binaries, local AI
-runtime, mDNS discovery, a dashboard that hides phone-only pages. Secrets are stored in a 0600
-file instead of Android's keystore.
+**Not yet**: local AI runtime (upstream downloads an Android llama.cpp; cloud AI providers
+work), OCI-image apps tested end to end (Immich, images through proot), PT-BR wording in the
+Linux overlay.
 
 ## How it works
 

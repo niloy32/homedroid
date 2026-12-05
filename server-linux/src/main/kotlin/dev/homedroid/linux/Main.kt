@@ -14,6 +14,7 @@ import java.util.concurrent.CountDownLatch
  *   homedroid-server --version
  */
 fun main(args: Array<String>) {
+    KeyFileStore.install()
     when (args.firstOrNull()) {
         "--version" -> { println("Homedroid ${LinuxEnv.versionName}"); return }
         "--show-password" -> {

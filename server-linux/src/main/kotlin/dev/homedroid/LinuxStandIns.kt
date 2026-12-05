@@ -72,14 +72,6 @@ class WifiRepeater private constructor() {
     }
 }
 
-/** The Databases page runs on Android's SQLite; a Linux backend is phase 2 (see docs/linux-port.md). */
-class Databases(paths: Paths, files: FileBrowser, apps: Apps, deploys: Deploys, alpine: Alpine) {
-    private val msg = "Databases are not available in Homedroid for Linux yet"
-    fun handle(r: Request, seg: List<String>): Response = Response.error(501, msg)
-    fun handleDocs(r: Request, seg: List<String>): Response = Response.error(501, msg)
-    fun close() {}
-}
-
 /** Self-update installs APKs; on Linux, update the package or rebuild from git instead. */
 object Updater {
     @Volatile var error: String? = null; private set

@@ -64,13 +64,22 @@ Dropped on Linux: IPCam, Desktop webcam, Dock mode, Wi-Fi repeater, Cloudflare s
 
 ## Phase 2
 
-- [ ] Dashboard polish: hide phone-only pages, "Android" label, no battery tile on desktops
-- [ ] OCI image apps (Immich, Jellyfin images) tested through proot; optional Podman backend
-- [ ] Databases page (SQLite through sqlite-jdbc or the `sqlite3` CLI)
-- [ ] Tailscale and Cloudflare Tunnel binaries in `build-native.sh`; local AI with a Linux llama.cpp
-- [ ] mDNS (cluster discovery, network scan) through avahi
-- [ ] Secrets encrypted with a key file instead of plaintext 0600 preferences
+- [x] Dashboard wording: `src/main/dashboard-linux.js` is appended to the upstream dashboard at
+      build time ("this computer" instead of "this phone", no "Android" label, no battery card
+      without a battery, the real web port)
+- [x] Databases page: upstream `Databases.kt` unchanged, on an `android.database.sqlite` stand-in
+      over sqlite-jdbc
+- [x] Tailscale and Cloudflare Tunnel built in `build-native.sh` (same versions and port-map
+      patch as the APK)
+- [x] mDNS (cluster discovery, network scan): `android.net.nsd` on JmDNS (needs host networking)
+- [x] Secrets encrypted: an "AndroidKeyStore" JCA provider with AES keys in `$HOMEDROID_HOME/keystore`
+- [x] Addresses skip Docker/VM bridges; `HOMEDROID_HOST_IP` for mapped-port containers; CPU
+      package temperature on PCs (`Device.kt` is a Linux copy of upstream's)
+- [x] `HOMEDROID_WEB_PORT` moves the default web site off 8080 (libcaddy.so wrapper)
+- [ ] Local AI: a Linux llama.cpp runtime bundle (upstream downloads an Android build)
+- [ ] OCI image apps (Immich, Jellyfin images) tested through proot
 - [ ] Test the systemd install and an ARM64 machine (Raspberry Pi)
+- [ ] PT-BR wording in the overlay (it only rewrites English text)
 
 ## Dev environment (this PC)
 
