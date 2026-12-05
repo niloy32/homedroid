@@ -26,6 +26,8 @@ services:
     volumes:
       - homedroid-data:/data
     stop_grace_period: 30s
+    mem_limit: ${HOMEDROID_MEMORY:-0}       # e.g. 2g; 0 = no limit
+    memswap_limit: ${HOMEDROID_MEMORY:-0}
 
 volumes:
   homedroid-data:

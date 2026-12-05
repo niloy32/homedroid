@@ -9,6 +9,8 @@
 #              HOMEDROID_WEB_PORT=8088 etc. when a port is taken on the remote
 #   --status   only show the container, password and addresses
 #
+#   HOMEDROID_MEMORY=2g   RAM cap for the container (Homedroid and all its apps)
+#
 # The remote needs Linux with git and Docker (Compose v2; buildx unless --ship) and a user in
 # the docker group. Env: HOMEDROID_REPO (default this fork), HOMEDROID_BRANCH (default
 # linux-port), HOMEDROID_DIR (remote checkout, default ~/homedroid), HOMEDROID_*_PORT.
@@ -40,7 +42,9 @@ ssh_ env HOMEDROID_DASHBOARD_PORT="${HOMEDROID_DASHBOARD_PORT:-8800}" \
   HOMEDROID_CLUSTER_PORT="${HOMEDROID_CLUSTER_PORT:-8801}" \
   HOMEDROID_SSH_PORT="${HOMEDROID_SSH_PORT:-8022}" \
   HOMEDROID_WEB_PORT="${HOMEDROID_WEB_PORT:-8080}" \
-  bash -s -- "$repo" "$branch" "$dir" "$compose_file" "$ship" "$status" <<'REMOTE'
+  HOMEDROID_MEMORY="${HOMEDROID_MEMORY:-0}" \
+  HOMEDROID_HOST_IP="${HOMEDROID_HOST_IP:-}" \
+  bash -s --"$repo" "$branch" "$dir" "$compose_file" "$ship" "$status" <<'REMOTE'
 set -euo pipefail
 repo="$1"; branch="$2"; dir="$(eval echo "$3")"; file="$4"; ship="$5"; only_status="$6"
 compose() { docker compose -f "$dir/server-linux/$file" "$@"; }
@@ -71,6 +75,17 @@ else
   git clone -q -b "$branch" "$repo" "$dir"
 fi
 git -C "$dir" log --oneline -1
+
+# Settings for compose, kept so a manual `docker compose up` later uses the same ones.
+cat > "$dir/server-linux/.env" <<ENV
+HOMEDROID_WEB_PORT=$HOMEDROID_WEB_PORT
+HOMEDROID_MEMORY=$HOMEDROID_MEMORY
+HOMEDROID_HOST_IP=$HOMEDROID_HOST_IP
+HOMEDROID_DASHBOARD_PORT=$HOMEDROID_DASHBOARD_PORT
+HOMEDROID_CLUSTER_PORT=$HOMEDROID_CLUSTER_PORT
+HOMEDROID_SSH_PORT=$HOMEDROID_SSH_PORT
+ENV
+echo "settings: web port $HOMEDROID_WEB_PORT, memory limit ${HOMEDROID_MEMORY/#0/none}"
 
 if [ "$ship" = true ]; then
   echo "==> Starting"

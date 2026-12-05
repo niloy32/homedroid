@@ -32,11 +32,11 @@ services:
       # - /srv/media:/media
     # The supervisor stops its daemons itself on SIGTERM.
     stop_grace_period: 30s
-    # Resource limits for Homedroid and every app it runs (they all share this container).
-    # Uncomment, then: docker compose -f server-linux/docker-compose.yml up -d
+    # RAM cap for Homedroid and every app it runs (they all share this container), e.g.
+    # HOMEDROID_MEMORY=2g in server-linux/.env; 0 = no limit. Above it the kernel kills processes.
+    mem_limit: ${HOMEDROID_MEMORY:-0}
+    memswap_limit: ${HOMEDROID_MEMORY:-0}
     # cpus: "4"          # at most 4 cores' worth of CPU time
-    # mem_limit: 4g      # hard RAM cap; the kernel kills processes above it
-    # memswap_limit: 4g  # same as mem_limit = no extra swap
     # pids_limit: 2000   # max processes
 
 volumes:
