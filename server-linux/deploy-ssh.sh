@@ -44,7 +44,7 @@ ssh_ env HOMEDROID_DASHBOARD_PORT="${HOMEDROID_DASHBOARD_PORT:-8800}" \
   HOMEDROID_WEB_PORT="${HOMEDROID_WEB_PORT:-8080}" \
   HOMEDROID_MEMORY="${HOMEDROID_MEMORY:-0}" \
   HOMEDROID_HOST_IP="${HOMEDROID_HOST_IP:-}" \
-  bash -s --"$repo" "$branch" "$dir" "$compose_file" "$ship" "$status" <<'REMOTE'
+  bash -s -- "$repo" "$branch" "$dir" "$compose_file" "$ship" "$status" <<'REMOTE'
 set -euo pipefail
 repo="$1"; branch="$2"; dir="$(eval echo "$3")"; file="$4"; ship="$5"; only_status="$6"
 compose() { docker compose -f "$dir/server-linux/$file" "$@"; }
