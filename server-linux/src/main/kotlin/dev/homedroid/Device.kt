@@ -51,13 +51,17 @@ class Device(ctx: Context) {
         /** Interfaces that are not a way to reach this machine from the network. */
         private val VIRTUAL = Regex("^(docker\\d*|br-.*|veth.*|virbr.*|vnet.*|cni.*|flannel.*|kube.*|lxc.*|lxd.*|podman.*|zt.*)$")
 
+        /** VPN tunnels: still listed, but after the LAN (cluster peers use the first address). */
+        private val TUNNEL = Regex("^(tun.*|tap.*|wg.*|nordlynx|tailscale.*|proton.*|mullvad.*|ppp.*|utun.*)$")
+        /** Wired and Wi-Fi adapters: the way other devices at home reach this machine. */
+        private val PHYSICAL = Regex("^(en.*|eth.*|wl.*|ww.*)$")
+
         fun localIps(): List<String> {
             val found = try {
                 NetworkInterface.getNetworkInterfaces().toList()
                     .filter { it.isUp && !it.isLoopback && !VIRTUAL.matches(it.name) }
-                    .flatMap { it.inetAddresses.toList() }
-                    .filterIsInstance<Inet4Address>()
-                    .mapNotNull { it.hostAddress }
+                    .sortedBy { n -> when { PHYSICAL.matches(n.name) -> 0; TUNNEL.matches(n.name) -> 2; else -> 1 } }
+                    .flatMap { n -> n.inetAddresses.toList().filterIsInstance<Inet4Address>().mapNotNull { it.hostAddress } }
             } catch (_: Exception) {
                 emptyList()
             }
